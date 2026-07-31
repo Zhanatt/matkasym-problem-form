@@ -279,19 +279,20 @@
           <span class="n">1</span> В каком отделе проблема <span class="req">*</span>
         </div>
         <p class="field-hint">Где именно возникла проблема — производство, склад, продажи и т.д.</p>
+        <!-- value = id значения списка «Отдел с проблемой» (UF_CRM_PROBLEM_DEPT) в Битриксе -->
         <select id="department" name="department">
           <option value="">— выберите отдел —</option>
-          <option>Производство</option>
-          <option>Склад</option>
-          <option>Логистика</option>
-          <option>Продажи</option>
-          <option>Снабжение</option>
-          <option>Конструкторский отдел</option>
-          <option>Маркетинг</option>
-          <option>Бухгалтерия</option>
-          <option>IT</option>
-          <option>Кадры</option>
-          <option>Другое</option>
+          <option value="3075">Производство</option>
+          <option value="3077">Склад</option>
+          <option value="3079">Логистика</option>
+          <option value="3081">Продажи</option>
+          <option value="3083">Снабжение</option>
+          <option value="3085">Конструкторский отдел</option>
+          <option value="3087">Маркетинг</option>
+          <option value="3089">Бухгалтерия</option>
+          <option value="3091">IT</option>
+          <option value="3093">Кадры</option>
+          <option value="3095">Другое</option>
         </select>
         <div class="err-msg">Выберите отдел</div>
       </div>
@@ -382,14 +383,16 @@
     e.preventDefault();
     sendErr.style.display = 'none';
 
+    const dept = document.getElementById('department');
     const data = {
-      department: document.getElementById('department').value.trim(),
-      problem:    problem.value.trim(),
-      idea:       document.getElementById('idea').value.trim(),
+      departmentId: dept.value,                                    // id значения списка в Битриксе
+      department:   dept.selectedIndex > 0 ? dept.options[dept.selectedIndex].text : '',
+      problem:      problem.value.trim(),
+      idea:         document.getElementById('idea').value.trim(),
     };
 
     let ok = true;
-    if (!data.department)         { document.getElementById('f-department').classList.add('error'); ok = false; }
+    if (!data.departmentId)       { document.getElementById('f-department').classList.add('error'); ok = false; }
     if (data.problem.length < 10) { document.getElementById('f-problem').classList.add('error');    ok = false; }
     if (!ok) {
       document.querySelector('.field.error').scrollIntoView({ behavior: 'smooth', block: 'center' });

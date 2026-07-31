@@ -4,18 +4,29 @@
  * Зачем нужен: код вебхука Битрикса нельзя класть в HTML на GitHub Pages —
  * он виден всем и даёт доступ ко всей CRM. Здесь он лежит в секрете воркера.
  *
- * Секреты и переменные (задаются в Cloudflare, см. README):
- *   B24_WEBHOOK  — https://ВАШ-ПОРТАЛ.bitrix24.kz/rest/1/КОД_ВЕБХУКА/   (со слешем на конце)
- *   ORIGIN       — https://ВАШ-ЛОГИН.github.io                          (без слеша на конце)
- *   UF_DEPARTMENT, UF_PROBLEM, UF_IDEA — коды пользовательских полей сделки
- *   CATEGORY_ID  — id воронки (необязательно)
- *   ASSIGNED_BY  — id ответственного (необязательно)
+ * ЕДИНСТВЕННЫЙ СЕКРЕТ, который надо задать в Cloudflare:
+ *   B24_WEBHOOK = https://matkasymov.bitrix24.kz/rest/153247/КОД/   (со слешем на конце)
+ *
+ * Остальное — не секреты, зашиты ниже как значения по умолчанию и при желании
+ * переопределяются переменными воркера (ORIGIN, CATEGORY_ID, STAGE_ID, ASSIGNED_BY).
  */
+
+const CFG = {
+  ORIGIN:      'https://zhanatt.github.io',   // кто имеет право слать запросы
+  CATEGORY_ID: '27',                          // воронка «Зоркий глаз»
+  STAGE_ID:    'C27:NEW',                     // стадия «Новое обращение»
+
+  // Пользовательские поля сделки в портале matkasymov.bitrix24.kz
+  UF_DEPARTMENT: 'UF_CRM_PROBLEM_DEPT',       // «Отдел с проблемой» (список, принимает id значения)
+  UF_PROBLEM:    'UF_CRM_6A5F16FF83775',      // «Проблема»
+  UF_IDEA:       'UF_CRM_6A5F16FFC8F07',      // «Решения»
+};
 
 export default {
   async fetch(request, env) {
+    const origin = env.ORIGIN || CFG.ORIGIN;
     const cors = {
-      'Access-Control-Allow-Origin': env.ORIGIN || '*',
+      'Access-Control-Allow-Origin': origin,
       'Access-Control-Allow-Methods': 'POST, OPTIONS',
       'Access-Control-Allow-Headers': 'Content-Type',
       'Access-Control-Max-Age': '86400',
@@ -23,6 +34,7 @@ export default {
 
     if (request.method === 'OPTIONS') return new Response(null, { headers: cors });
     if (request.method !== 'POST') return json({ ok: false, error: 'Только POST' }, 405, cors);
+    if (!env.B24_WEBHOOK) return json({ ok: false, error: 'Не задан B24_WEBHOOK' }, 500, cors);
 
     let data;
     try {
@@ -31,40 +43,39 @@ export default {
       return json({ ok: false, error: 'Некорректный запрос' }, 400, cors);
     }
 
-    const department = String(data.department || '').trim().slice(0, 200);
-    const problem    = String(data.problem    || '').trim().slice(0, 2000);
-    const idea       = String(data.idea       || '').trim().slice(0, 2000);
-
-    if (!department || problem.length < 10) {
-      return json({ ok: false, error: 'Заполните отдел и описание проблемы' }, 400, cors);
-    }
-
-    // Простая защита от ботов: honeypot-поле, если добавите его в форму
+    // Honeypot: если поле заполнено — это бот, молча отвечаем «ок»
     if (data.website) return json({ ok: true }, 200, cors);
 
+    const departmentId = String(data.departmentId || '').trim();
+    const department   = String(data.department   || '').trim().slice(0, 200);
+    const problem      = String(data.problem      || '').trim().slice(0, 2000);
+    const idea         = String(data.idea         || '').trim().slice(0, 2000);
+
+    if (!departmentId || !/^\d+$/.test(departmentId)) {
+      return json({ ok: false, error: 'Не выбран отдел' }, 400, cors);
+    }
+    if (problem.length < 10) {
+      return json({ ok: false, error: 'Опишите проблему подробнее' }, 400, cors);
+    }
+
     const fields = {
-      TITLE: `Проблема: ${department}`,
-      TYPE_ID: 'COMPLEX',
+      TITLE: `Проблема: ${department || 'не указан'}`,
+      CATEGORY_ID: env.CATEGORY_ID || CFG.CATEGORY_ID,
+      STAGE_ID:    env.STAGE_ID    || CFG.STAGE_ID,
       SOURCE_ID: 'WEB',
       OPENED: 'Y',
+      [CFG.UF_DEPARTMENT]: departmentId,
+      [CFG.UF_PROBLEM]:    problem,
+      [CFG.UF_IDEA]:       idea,
       COMMENTS:
         `Отдел: ${department}\n\n` +
         `Проблема:\n${problem}\n\n` +
         `Идея решения:\n${idea || '—'}`,
     };
-
-    // Пользовательские поля сделки — если коды заданы в переменных воркера
-    if (env.UF_DEPARTMENT) fields[env.UF_DEPARTMENT] = department;
-    if (env.UF_PROBLEM)    fields[env.UF_PROBLEM]    = problem;
-    if (env.UF_IDEA)       fields[env.UF_IDEA]       = idea;
-
-    if (env.CATEGORY_ID) fields.CATEGORY_ID = env.CATEGORY_ID;
     if (env.ASSIGNED_BY) fields.ASSIGNED_BY_ID = env.ASSIGNED_BY;
 
     const body = new URLSearchParams();
-    for (const [key, value] of Object.entries(fields)) {
-      body.append(`fields[${key}]`, value);
-    }
+    for (const [key, value] of Object.entries(fields)) body.append(`fields[${key}]`, value);
     body.append('params[REGISTER_SONET_EVENT]', 'Y');
 
     try {
