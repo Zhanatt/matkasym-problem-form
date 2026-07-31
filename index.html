@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f6f3">
+<title>Сообщить о проблеме — MATKASYM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* ── Токены Product Matrix (matkasym-site/client/src/styles/index.css) ── */
+  :root {
+    --red:         #e10523;
+    --red-dark:    #b8001b;
+    --slate:       #7d96a0;
+    --black:       #000000;
+    --dark:        #4d4d4d;
+    --green:       #2d7a3a;
+
+    --font:        'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+    --canvas:      #f7f6f3;
+    --surface:     #ffffff;
+    --line:        #ecebe7;
+    --red-wash:    #fdecee;
+    --slate-wash:  #eef2f4;
+
+    --gray-50:     #fafafa;
+    --gray-100:    #f4f4f4;
+    --gray-200:    #e8e8e8;
+    --gray-500:    #999999;
+
+    --radius:      6px;
+    --radius-card: 16px;
+
+    /* поля страницы: сжимаются на узких экранах, но не меньше 14px */
+    --pad-x:       clamp(14px, 4vw, 24px);
+  }
+
+  @keyframes fadeInUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes scaleIn  { from { opacity: 0; transform: scale(.96); }      to { opacity: 1; transform: scale(1); } }
+  @keyframes spin     { to { transform: rotate(360deg); } }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    font-family: var(--font);
+    color: var(--dark);
+    background: var(--canvas);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding:
+      clamp(24px, 6vw, 48px)
+      calc(var(--pad-x) + env(safe-area-inset-right, 0px))
+      calc(clamp(28px, 7vw, 56px) + env(safe-area-inset-bottom, 0px))
+      calc(var(--pad-x) + env(safe-area-inset-left, 0px));
+  }
+
+  img { max-width: 100%; display: block; }
+  button { font-family: inherit; cursor: pointer; border: none; background: none; }
+
+  /* ── Обёртка: форма всегда по центру ────────────── */
+  .page { width: 100%; max-width: 720px; margin: 0 auto; }
+
+  /* ── Шапка с логотипом ──────────────────────────── */
+  .brand {
+    display: flex; flex-direction: column; align-items: center;
+    text-align: center;
+    margin-bottom: clamp(22px, 5vw, 34px);
+    animation: fadeInUp .35s ease both;
+  }
+  .brand img {
+    height: clamp(24px, 6vw, 30px);
+    width: auto;
+    margin-bottom: 12px;
+  }
+  .brand-tag {
+    font-size: 9px; font-weight: 700;
+    letter-spacing: 1.2px; text-transform: uppercase;
+    background: var(--red-wash); color: var(--red);
+    padding: 4px 11px; border-radius: 20px;
+    margin-bottom: 20px;
+  }
+  .brand h1 {
+    font-size: clamp(21px, 5.4vw, 27px);
+    font-weight: 800; letter-spacing: -.3px; color: var(--black);
+    line-height: 1.2;
+  }
+  .brand p {
+    font-size: clamp(13px, 3.4vw, 14px);
+    color: var(--slate);
+    margin-top: 5px;
+  }
+
+  /* ── Карточка ───────────────────────────────────── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    animation: fadeInUp .35s ease both; animation-delay: .06s;
+  }
+
+  .card-head {
+    padding: clamp(16px, 4vw, 20px) var(--pad-x);
+    border-bottom: 1px solid var(--line);
+  }
+  .card-head h2 { font-size: 15px; font-weight: 800; color: var(--black); }
+  .card-head p { font-size: 13px; color: var(--slate); margin-top: 2px; }
+
+  .card-body { padding: 4px var(--pad-x); }
+
+  /* ── Поля ───────────────────────────────────────── */
+  .field { padding: clamp(16px, 4.5vw, 20px) 0; border-bottom: 1px solid var(--line); }
+  .field:last-of-type { border-bottom: none; }
+
+  .field-label {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
+    font-size: 11px; font-weight: 700;
+    letter-spacing: .8px; text-transform: uppercase;
+    color: var(--slate);
+    margin-bottom: 8px;
+  }
+  .field-label .n {
+    flex: none;
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 18px; height: 18px; border-radius: 5px;
+    background: var(--gray-100); color: var(--dark);
+    font-size: 10px; font-weight: 800; letter-spacing: 0;
+  }
+  .field-label .req { color: var(--red); }
+  .field-label .opt {
+    margin-left: auto; text-transform: none; letter-spacing: 0;
+    font-size: 11px; font-weight: 600; color: var(--gray-500);
+  }
+
+  .field-hint { font-size: 13px; color: var(--slate); margin-bottom: 10px; }
+
+  select, textarea {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    font-family: inherit;
+    font-size: 16px;           /* 16px обязателен: иначе iOS Safari зумит при фокусе */
+    color: var(--dark);
+    background: #fff;
+    border: 1.5px solid var(--gray-200);
+    border-radius: var(--radius);
+    padding: 11px 14px;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+    -webkit-appearance: none; appearance: none;
+  }
+  select {
+    background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%237d96a0' d='M1.4 0 6 4.6 10.6 0 12 1.4 6 7.4 0 1.4z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 14px center;
+    padding-right: 38px; cursor: pointer;
+    text-overflow: ellipsis;
+  }
+  textarea { resize: vertical; min-height: 104px; line-height: 1.55; }
+  select:focus, textarea:focus { border-color: var(--slate); box-shadow: 0 0 0 3px rgba(0,0,0,.05); }
+  .field.error select, .field.error textarea {
+    border-color: var(--red); box-shadow: 0 0 0 3px rgba(225,5,35,.08);
+  }
+  .err-msg { display: none; font-size: 12.5px; font-weight: 600; color: var(--red); margin-top: 7px; }
+  .field.error .err-msg { display: block; }
+  .counter { font-size: 11.5px; color: var(--gray-500); text-align: right; margin-top: 6px; }
+
+  /* ── Низ карточки ───────────────────────────────── */
+  .card-foot {
+    display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+    padding: clamp(15px, 4vw, 18px) var(--pad-x);
+    background: var(--gray-50);
+    border-top: 1px solid var(--line);
+    border-radius: 0 0 var(--radius-card) var(--radius-card);
+  }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 12px 26px;
+    min-height: 44px;                /* комфортная зона нажатия на телефоне */
+    border-radius: var(--radius);
+    background: var(--red); color: #fff;
+    font-size: 14px; font-weight: 700; letter-spacing: .2px;
+    transition: background .15s, transform .12s, box-shadow .15s;
+  }
+  .btn:hover { background: var(--red-dark); }
+  .btn:active { transform: scale(.98); }
+  .btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+  .btn .spinner {
+    display: none; width: 14px; height: 14px; flex: none;
+    border: 2px solid rgba(255,255,255,.4); border-top-color: #fff;
+    border-radius: 50%; animation: spin .7s linear infinite;
+  }
+  .btn.loading .spinner { display: block; }
+  .btn-ghost { background: var(--gray-100); color: var(--black); }
+  .btn-ghost:hover { background: var(--gray-200); }
+
+  .foot-note { font-size: 12.5px; color: var(--slate); }
+
+  .send-error {
+    display: none;
+    margin: 0 var(--pad-x) 16px;
+    padding: 11px 14px;
+    background: #fde8e8;
+    border-left: 3px solid var(--red);
+    border-radius: var(--radius);
+    font-size: 13px; font-weight: 600; color: #c0392b;
+  }
+
+  /* ── Экран «отправлено» ─────────────────────────── */
+  .done { display: none; }
+  .done .inner {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    padding: clamp(32px, 8vw, 46px) var(--pad-x);
+    text-align: center;
+    animation: scaleIn .3s ease both;
+  }
+  .done .check {
+    width: 54px; height: 54px; margin: 0 auto 18px; border-radius: 50%;
+    background: #e6f4ea; display: flex; align-items: center; justify-content: center;
+  }
+  .done h2 { font-size: clamp(19px, 5vw, 21px); font-weight: 800; color: var(--black); margin-bottom: 8px; }
+  .done p { font-size: 14px; color: var(--slate); max-width: 400px; margin: 0 auto 14px; }
+  .done .deal {
+    display: inline-block; background: var(--slate-wash); color: var(--dark);
+    font-size: 12px; font-weight: 700; padding: 5px 12px; border-radius: 20px;
+    margin-bottom: 22px;
+  }
+
+  /* ── Подпись под формой ─────────────────────────── */
+  .page-foot {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    margin-top: clamp(20px, 5vw, 28px);
+    font-size: 12px; font-weight: 600; color: var(--slate);
+    text-align: center; flex-wrap: wrap;
+  }
+  .pill-ok {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: #e6f4ea; color: var(--green);
+    font-size: 11.5px; font-weight: 700;
+    padding: 5px 11px; border-radius: 20px;
+  }
+
+  /* Совсем узкие экраны (iPhone SE и меньше) */
+  @media (max-width: 400px) {
+    .card-foot { gap: 10px; }
+    .btn { width: 100%; }
+    .foot-note { width: 100%; text-align: center; }
+    textarea { min-height: 132px; }   /* текст переносится чаще — нужно больше места */
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <div class="brand">
+    <img src="logo-main.png" alt="MATKASYM">
+    <span class="brand-tag">Служба качества</span>
+    <h1>Сообщить о проблеме</h1>
+  </div>
+
+  <form class="card" id="problemForm" novalidate>
+
+    <div class="card-head">
+      <h2>Новая заявка</h2>
+      <p>Опишите, что работает не так — и, если есть, как это починить</p>
+    </div>
+
+    <div class="card-body">
+
+      <!-- 1. Отдел -->
+      <div class="field" id="f-department">
+        <div class="field-label">
+          <span class="n">1</span> В каком отделе проблема <span class="req">*</span>
+        </div>
+        <p class="field-hint">Где именно возникла проблема — производство, склад, продажи и т.д.</p>
+        <select id="department" name="department">
+          <option value="">— выберите отдел —</option>
+          <option>Производство</option>
+          <option>Склад</option>
+          <option>Логистика</option>
+          <option>Продажи</option>
+          <option>Снабжение</option>
+          <option>Конструкторский отдел</option>
+          <option>Маркетинг</option>
+          <option>Бухгалтерия</option>
+          <option>IT</option>
+          <option>Кадры</option>
+          <option>Другое</option>
+        </select>
+        <div class="err-msg">Выберите отдел</div>
+      </div>
+
+      <!-- 2. Проблема -->
+      <div class="field" id="f-problem">
+        <div class="field-label">
+          <span class="n">2</span> Опишите проблему <span class="req">*</span>
+        </div>
+        <p class="field-hint">Что происходит, как часто, чему мешает. Чем конкретнее, тем быстрее решим.</p>
+        <textarea id="problem" name="problem" maxlength="2000"
+          placeholder="Например: на упаковке HOME каждый день заканчивается плёнка к обеду, линия простаивает по 30–40 минут"></textarea>
+        <div class="counter"><span id="problemCount">0</span> / 2000</div>
+        <div class="err-msg">Опишите проблему — хотя бы пару предложений</div>
+      </div>
+
+      <!-- 3. Идея -->
+      <div class="field" id="f-idea">
+        <div class="field-label">
+          <span class="n">3</span> Идея, как решить <span class="opt">необязательно</span>
+        </div>
+        <p class="field-hint">Есть мысль, как это починить? Напишите — очень помогает.</p>
+        <textarea id="idea" name="idea" maxlength="2000"
+          placeholder="Например: держать запас плёнки на два дня и заказывать, когда остаётся один рулон"></textarea>
+      </div>
+
+    </div>
+
+    <div class="send-error" id="sendError"></div>
+
+    <div class="card-foot">
+      <button type="submit" class="btn" id="submitBtn">
+        <span class="spinner"></span>
+        <span class="label">Отправить заявку</span>
+      </button>
+      <span class="foot-note">Заявка сразу уйдёт ответственному</span>
+    </div>
+
+  </form>
+
+  <div class="done" id="done">
+    <div class="inner">
+      <div class="check">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2d7a3a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 6 9 17l-5-5"/>
+        </svg>
+      </div>
+      <h2>Заявка принята</h2>
+      <p>Проблема зарегистрирована, ответственный уже получил уведомление.</p>
+      <div class="deal" id="dealTag" style="display:none"></div>
+      <div>
+        <button type="button" class="btn btn-ghost" id="againBtn">Отправить ещё одну</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="page-foot">
+    <span>© MATKASYM</span>
+  </div>
+
+</div>
+
+<script>
+  /* ───────────────────────────────────────────────
+     Адрес обработчика, который создаёт сделку в Битрикс24.
+     Это URL вашего Cloudflare Worker (см. worker.js и README).
+     Вебхук Битрикса лежит внутри воркера и на страницу не попадает.
+     ─────────────────────────────────────────────── */
+  const ENDPOINT = 'https://ВАШ-ВОРКЕР.workers.dev/';
+
+  const form    = document.getElementById('problemForm');
+  const done    = document.getElementById('done');
+  const btn     = document.getElementById('submitBtn');
+  const sendErr = document.getElementById('sendError');
+  const problem = document.getElementById('problem');
+  const counter = document.getElementById('problemCount');
+
+  problem.addEventListener('input', () => { counter.textContent = problem.value.length; });
+
+  // снимаем подсветку ошибки, как только поле начали править
+  form.querySelectorAll('select, textarea').forEach(el => {
+    ['input', 'change'].forEach(evt =>
+      el.addEventListener(evt, () => el.closest('.field').classList.remove('error'))
+    );
+  });
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    sendErr.style.display = 'none';
+
+    const data = {
+      department: document.getElementById('department').value.trim(),
+      problem:    problem.value.trim(),
+      idea:       document.getElementById('idea').value.trim(),
+    };
+
+    let ok = true;
+    if (!data.department)         { document.getElementById('f-department').classList.add('error'); ok = false; }
+    if (data.problem.length < 10) { document.getElementById('f-problem').classList.add('error');    ok = false; }
+    if (!ok) {
+      document.querySelector('.field.error').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+
+    btn.disabled = true;
+    btn.classList.add('loading');
+    btn.querySelector('.label').textContent = 'Отправляем…';
+
+    try {
+      const res = await fetch(ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.ok) throw new Error(json.error || 'сервер вернул ошибку');
+
+      if (json.dealId) {
+        const tag = document.getElementById('dealTag');
+        tag.textContent = 'Заявка №' + json.dealId;
+        tag.style.display = 'inline-block';
+      }
+      form.style.display = 'none';
+      done.style.display = 'block';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (err) {
+      sendErr.textContent = 'Не удалось отправить заявку: ' + err.message +
+        '. Попробуйте ещё раз или напишите на it@example.com.';
+      sendErr.style.display = 'block';
+    } finally {
+      btn.disabled = false;
+      btn.classList.remove('loading');
+      btn.querySelector('.label').textContent = 'Отправить заявку';
+    }
+  });
+
+  document.getElementById('againBtn').addEventListener('click', () => {
+    form.reset();
+    counter.textContent = '0';
+    done.style.display = 'none';
+    form.style.display = 'block';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+</script>
+
+</body>
+</html>
