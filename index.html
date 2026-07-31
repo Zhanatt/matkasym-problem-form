@@ -357,11 +357,10 @@
 
 <script>
   /* ───────────────────────────────────────────────
-     Адрес обработчика, который создаёт сделку в Битрикс24.
-     Это URL вашего Cloudflare Worker (см. worker.js и README).
-     Вебхук Битрикса лежит внутри воркера и на страницу не попадает.
+     Адрес обработчика, который создаёт сделку в Битрикс24 (server.js на Render).
+     Вебхук Битрикса лежит в переменных окружения сервиса и на страницу не попадает.
      ─────────────────────────────────────────────── */
-  const ENDPOINT = 'https://ВАШ-ВОРКЕР.workers.dev/';
+  const ENDPOINT = 'https://matkasym-problem-form.onrender.com/api/problem-report';
 
   const form    = document.getElementById('problemForm');
   const done    = document.getElementById('done');

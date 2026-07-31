@@ -1,0 +1,13 @@
+{
+  "name": "matkasym-problem-form",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Форма «Сообщить о проблеме» → сделка в Битрикс24",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
